@@ -1,4 +1,4 @@
-/*! AMP motion kit v1.4.1 · AMP London Group
+/*! AMP motion kit v1.4.2 · AMP London Group
    Start states apply ONLY under html.amp-motion (set by the head snippet, confirmed by
    amp-motion.js). No JS, reduced motion, or a kit that fails to load → everything is
    simply visible. Elements get .is-in when their entrance has finished. */
@@ -36,6 +36,10 @@ html.amp-motion [data-motion="gallery"]:not(.is-in) > * {
 }
 /* the photos are the snap points: while they slide, snapping would drag the row along */
 html.amp-motion [data-motion="gallery"]:not(.is-in) { scroll-snap-type: none; }
+
+/* lines: clip each line a little outside its box, so the tails of g, p and y aren't sliced
+   off. clip-path takes no space, so nothing around the heading moves. */
+.amp-line-mask { overflow: visible !important; clip-path: inset(-0.3em -0.12em -0.24em); }
 
 /* letters and focus: the split pieces sit inline like the text they came from; while split,
    screen readers read a plain copy (.amp-sr) instead of letter by letter */

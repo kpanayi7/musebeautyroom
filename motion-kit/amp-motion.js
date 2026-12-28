@@ -1,4 +1,4 @@
-/*! AMP motion kit v1.4.1 · AMP London Group
+/*! AMP motion kit v1.4.2 · AMP London Group
     Needs GSAP 3.15 core (SplitText and DrawSVGPlugin optional), loaded before this file.
     Labels: data-motion="rise|lines|letters|focus|draw|unveil|count|wash|steps|nudge|sequence|gallery",
     data-motion-stagger, data-motion-step, data-motion-gap, data-motion-delay, data-from,
@@ -15,7 +15,7 @@
 
   var root = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var api = (window.AMPMotion = { version: '1.4.1', ready: false, init: init, refresh: function () {} });
+  var api = (window.AMPMotion = { version: '1.4.2', ready: false, init: init, refresh: function () {} });
 
   function all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
   function kids(el) { return Array.prototype.slice.call(el.children); }
@@ -109,28 +109,66 @@
   }
 
   // ---------- lines (headings) ----------
+  // Each line slides up from behind a mask. The mask sits a little outside the line (see
+  // .amp-line-mask) so it doesn't slice the tails off g, p and y, and the split is undone
+  // when the entrance ends, so the finished heading is the site's own markup again.
+  // Undoing it rebuilds the heading's contents: put listeners on the heading, not on
+  // something inside it, and don't nest another data-motion in it.
   function lines() {
     all('[data-motion="lines"]').forEach(function (el) {
       if (!window.SplitText) { done(el); return; }
-      SplitText.create(el, {
+      var split = null, over = false;
+      var own = el.getAttribute('aria-label');
+      var clone = el.cloneNode(true);
+      all('br', clone).forEach(function (br) { br.parentNode.replaceChild(document.createTextNode(' '), br); });
+      var name = own || clone.textContent.replace(/\s+/g, ' ').trim();
+      var focusable = 'a[href],button,[tabindex]';
+      var finish = function () {
+        if (over) return;
+        over = true;
+        if (el._ampTween) el._ampTween.kill();
+        var at = all(focusable, el).indexOf(document.activeElement);
+        if (split) split.revert();
+        if (at > -1 && all(focusable, el)[at]) all(focusable, el)[at].focus({ preventScroll: true });
+        el._ampLines = null;
+        done(el, 'opacity');
+      };
+      // start far enough down to clear the mask's spare room, however tight the line height
+      var below = function () {
+        var h = el._ampLines[0] ? el._ampLines[0].offsetHeight : 0;
+        return h ? 100 + 60 * parseFloat(getComputedStyle(el).fontSize) / h : 160;
+      };
+      var play = function () {
+        el._ampTween = gsap.fromTo(el._ampLines, { yPercent: below() }, { yPercent: 0, duration: 0.9, stagger: 0.1, ease: 'expo.out', onComplete: finish });
+        return el._ampTween;
+      };
+      split = SplitText.create(el, {
         type: 'lines', mask: 'lines', linesClass: 'amp-line', autoSplit: true,
-        // autoSplit re-splits when a webfont arrives or the width changes. A re-split
-        // after the entrance has started must not hide the fresh lines again.
+        // autoSplit re-splits when a webfont arrives or the width changes. If that happens
+        // mid-entrance, the fresh lines carry on from the same moment.
         onSplit: function (self) {
+          if (over) return;
           el._ampLines = self.lines;
-          if (el._ampTween || el.classList.contains('is-in')) {
-            if (el._ampTween) el._ampTween.kill();
-            gsap.set(self.lines, { yPercent: 0 });
-            done(el, 'opacity');
+          el.setAttribute('aria-label', name); // SplitText's own label joins words across a <br>
+          if (el._ampTween) {
+            var at = el._ampTween.time();
+            el._ampTween.kill();
+            var tw = play();
+            if (at < tw.duration()) tw.time(at);
+            else { // fewer lines now, so it has already ended; not from inside SplitText's callback
+              tw.kill();
+              gsap.set(self.lines, { yPercent: 0 });
+              gsap.delayedCall(0, finish);
+            }
             return;
           }
-          gsap.set(self.lines, { yPercent: 110 });
+          gsap.set(self.lines, { yPercent: below() });
           gsap.set(el, { opacity: 1 });
         }
       });
       trigger(el, 0.92, function () {
-        if (!el._ampLines) { done(el, 'opacity'); return; }
-        el._ampTween = gsap.to(el._ampLines, { yPercent: 0, duration: 0.9, stagger: 0.1, ease: 'expo.out', onComplete: function () { done(el, 'opacity'); } });
+        if (!el._ampLines) { finish(); return; }
+        play();
       });
     });
   }
