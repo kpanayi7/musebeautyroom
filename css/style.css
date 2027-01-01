@@ -350,3 +350,6 @@ img.mono { display: block; height: 34px; width: auto; }
   .film-in { grid-template-columns: 1fr; gap: 30px; }
   .film { width: min(100%, 340px); margin-inline: auto; }
 }
+
+/* links inside treatment descriptions and answers */
+.m-desc a, .faq details > p a { color: var(--mocha); font-weight: 400; text-underline-offset: 3px; }

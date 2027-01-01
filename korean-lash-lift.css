@@ -1,0 +1,43 @@
+/* One-treatment pages (Korean lash lift). Everything else comes from style.css. */
+.treatment .hero-in { grid-template-columns: 1fr 1fr; gap: 72px; padding-block: 72px 88px; }
+.t-facts { display: grid; gap: 10px; margin-top: 28px; }
+.t-facts > div { display: grid; grid-template-columns: 4.5rem 1fr; align-items: baseline; }
+.t-facts dt { font-size: 0.95rem; }
+.t-facts dd { font-weight: 500; color: var(--ink); }
+
+/* her before and after, cropped in to the eye: same eye, one above the other */
+.t-pair { margin: 0; }
+.t-eye { position: relative; overflow: hidden; aspect-ratio: 16 / 10; }
+.t-before { border-radius: var(--radius) var(--radius) 0 0; }
+.t-after { border-radius: 0 0 var(--radius) var(--radius); margin-top: 4px; }
+.t-eye img { position: absolute; width: 142%; max-width: none; height: auto; }
+.t-before img { left: -17%; top: -94%; }
+.t-after img { left: -14%; top: -118%; }
+.t-eye .ba-tag { font-size: 0.72rem; }
+.t-pair figcaption { margin-top: 12px; font-size: 0.92rem; }
+
+.t-split { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 72px; align-items: start; }
+.t-prose { max-width: 60ch; }
+.t-prose p + p { margin-top: 16px; }
+.t-prose p:first-child { font-size: 1.16rem; }
+.t-prose a { color: var(--mocha); font-weight: 400; text-underline-offset: 4px; }
+
+.t-care-title { max-width: 15em; margin-bottom: 44px; }
+.t-care { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
+.t-care h3 { font-size: 1.6rem; margin-bottom: 10px; }
+.t-care ul { list-style: none; }
+.t-care li { padding: 14px 0; border-top: 1px solid var(--greige); }
+.t-care li:first-child { border-top: 0; }
+
+.t-end { margin-top: 16px; }
+.treatment #visit .cta-row { justify-content: center; }
+
+@media (max-width: 960px) {
+  .treatment .hero-in { grid-template-columns: 1fr; gap: 40px; padding-block: 44px 64px; }
+  .t-pair { width: min(100%, 560px); margin-inline: auto; }
+  .t-split, .t-care { grid-template-columns: 1fr; gap: 28px; }
+  .t-care { gap: 44px; }
+  .t-care-title { margin-bottom: 32px; }
+}
+@media (max-width: 560px) { .treatment #visit .cta-row .btn { flex: 1 1 100%; } }
+.t-note { margin-top: 18px; }
