@@ -16,6 +16,13 @@
 .t-eye .ba-tag { font-size: 0.72rem; }
 .t-pair figcaption { margin-top: 12px; font-size: 0.92rem; }
 
+/* a second before and after, side by side */
+.t-more { padding-top: 0; }
+.t-wide { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.t-wide .t-eye:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.t-wide .t-eye:nth-child(2) { border-radius: 0 var(--radius) var(--radius) 0; }
+.t-wide figcaption { grid-column: 1 / -1; margin-top: 8px; font-size: 0.92rem; }
+
 .t-split { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 72px; align-items: start; }
 .t-prose { max-width: 60ch; }
 .t-prose p + p { margin-top: 16px; }
@@ -43,3 +50,8 @@
 }
 @media (max-width: 560px) { .treatment #visit .cta-row .btn { flex: 1 1 100%; } }
 .t-note { margin-top: 18px; }
+@media (max-width: 560px) {
+  .t-wide { grid-template-columns: 1fr; }
+  .t-wide .t-eye:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+  .t-wide .t-eye:nth-child(2) { border-radius: 0 0 var(--radius) var(--radius); }
+}
